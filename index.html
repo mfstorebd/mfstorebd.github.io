@@ -21,7 +21,8 @@ header{display:flex;justify-content:space-between;align-items:center;padding:12p
 .mid3 div{background:#f8f4ff;border:2px solid #e5d8ff;padding:16px 6px;text-align:center;border-radius:14px;font-weight:800;cursor:pointer}
 .mid3 div:nth-child(2){background:#fff7e6;border-color:#ffe2a8}
 .mid3 div:nth-child(3){background:#eafff1;border-color:#b8ffc9}
-.pkg{border:2px solid #eee;padding:13px;border-radius:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;background:#fff;gap:8px}
+.pkgGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}.secTitle{font-weight:900;font-size:16px;margin:16px 0 8px}
+.pkg{border:2px solid #eee;padding:14px 10px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;background:#fff;gap:4px;position:relative}.pkg b{color:#e2136e}
 .pkg.selected{border-color:#2563eb;background:#eef4ff;color:#2563eb}
 input,select{width:100%;padding:13px;border:1px solid #ddd;border-radius:12px;margin:6px 0;font-size:16px;background:#fff}
 .btn{width:100%;padding:14px;border:none;border-radius:12px;background:#111;color:#fff;font-weight:800;font-size:16px;cursor:pointer;margin-top:6px}
@@ -48,7 +49,7 @@ input,select{width:100%;padding:13px;border:1px solid #ddd;border-radius:12px;ma
 .cats button{padding:8px 14px;border-radius:20px;border:1px solid #ddd;background:#fff;white-space:nowrap}
 .cats button.active{background:#111;color:#fff}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.prod{border:1px solid #eee;border-radius:14px;overflow:hidden;background:#fff}
+.prod{border:1px solid #eee;border-radius:14px;overflow:hidden;background:#fff;position:relative}
 .prod img{width:100%;height:130px;object-fit:cover;background:#eee}
 .prod div{padding:10px}.prod b{font-size:14px}.prod p{color:#e2136e;font-weight:800;margin:4px 0}
 .bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:420px;background:#fff;display:flex;justify-content:space-around;padding:10px 0;border-top:1px solid #eee;z-index:20}
@@ -152,7 +153,14 @@ label{font-size:13px;color:#555}
   </div>
 
   <!-- ORDERS -->
-  <div id="ordersPage" class="page hidden"><h2>My Orders</h2><div id="ordersList"></div></div>
+  <div id="ordersPage" class="page hidden"><h2>My Orders</h2>
+    <div class="cats" id="orderTabs">
+      <button onclick="setOrderTab('all')" id="ot_all">সব</button>
+      <button onclick="setOrderTab('pending')" id="ot_pending">Pending</button>
+      <button onclick="setOrderTab('done')" id="ot_done">Done</button>
+      <button onclick="setOrderTab('rejected')" id="ot_rejected">Rejected</button>
+    </div>
+    <div id="ordersList"></div></div>
 
   <!-- ADD MONEY -->
   <div id="addMoneyPage" class="page hidden">
@@ -248,7 +256,7 @@ const WA='8801862702185';
 
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 let user=null,me=null,items=[],myOrders=[],myDeps=[],adminDeps=[],allOrders=[],userCount=0,installCount=0,allUsers=[];
-let unsubs=[],selPkg=null,selM='',activeCat='All',signup=false,page='home',deferred=null;
+let unsubs=[],selPkg=null,selM='',activeCat='All',signup=false,page='home',deferred=null,orderTab='all',editingId=null,editingKind=null,allOrdersFull=[],lastPkgFormKey=null,lastProdFormKey=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const isAdmin=()=>!!user&&user.email===ADMIN_EMAIL&&user.emailVerified;
@@ -308,6 +316,7 @@ onAuthStateChanged(auth,async u=>{
     let seenOrderIds=null;
     unsubs.push(onSnapshot(collection(db,'users'),s=>{userCount=s.size;allUsers=s.docs.map(d=>({id:d.id,...d.data()}));render()}));
     unsubs.push(onSnapshot(doc(db,'stats','app'),s=>{installCount=s.exists()?(s.data().installs||0):0;render()},()=>{}));
+    unsubs.push(onSnapshot(collection(db,'orders'),s=>{allOrdersFull=s.docs.map(d=>({id:d.id,...d.data()}));render()}));
     unsubs.push(onSnapshot(query(collection(db,'deposits'),where('status','==','pending')),s=>{adminDeps=s.docs.map(d=>({id:d.id,...d.data()}));render()}));
     unsubs.push(onSnapshot(query(collection(db,'orders'),where('status','==','pending')),s=>{
       allOrders=s.docs.map(d=>({id:d.id,...d.data()}));
@@ -334,6 +343,7 @@ window.go=p=>{
   page=p;$('successBox').classList.add('hidden');
   show(p==='addmoney'?'addMoneyPage':p+'Page');render();
 };
+window.setOrderTab=t=>{orderTab=t;render()};
 window.openWhatsApp=()=>window.open(`https://wa.me/${WA}?text=${encodeURIComponent('Hi MF STORE, I want to buy FF ID')}`,'_blank');
 
 /* ---------- RENDER ---------- */
@@ -342,15 +352,32 @@ function render(){
   $('balText').textContent=me?me.balance:0;
   const pk=items.filter(i=>i.kind==='package').sort((a,b)=>a.price-b.price),pr=items.filter(i=>i.kind==='product');
   // topup
-  $('pkgList').innerHTML=pk.length?pk.map(p=>`<div class="pkg ${selPkg===p.id?'selected':''}" onclick="selPackage('${p.id}')"><span>${esc(p.name)}</span><span><b>${p.price} Tk</b>${isAdmin()?` <button class="btn sm red" onclick="event.stopPropagation();delItem('${p.id}')">✕</button>`:''}</span></div>`).join(''):'<p>এখনো কোনো Package নেই</p>';
-  $('pkgAdmin').innerHTML=isAdmin()?`<div class="adminBox"><h3>🔐 Diamond Package যোগ করো</h3><input id="npName" placeholder="যেমন: 200 Diamond"><input id="npPrice" type="number" placeholder="দাম (Tk)"><button class="btn" onclick="addItem('package')">+ Package Add করো</button></div>`:'';
+  const SECS=[['diamond','💎 Diamond'],['weekly','📅 Weekly ও Monthly'],['mystery','🎁 Mystery Box']];
+  $('pkgList').innerHTML=pk.length?SECS.map(([k,t])=>{const L=pk.filter(p=>(p.section||'diamond')===k);return L.length?`<div class="secTitle">${t}</div><div class="pkgGrid">${L.map(p=>{const off=p.available===false;return `<div class="pkg ${selPkg===p.id?'selected':''}" style="${off?'opacity:.45':''}" onclick="${off?'':`selPackage('${p.id}')`}"><span>${esc(p.name)}</span><b>${p.price} Tk</b>${off?'<small style=\'color:#e2136e;font-weight:800\'>Out of Stock</small>':''}${isAdmin()?`<div style="position:absolute;top:4px;right:4px;display:flex;gap:4px"><button class="btn sm" style="min-width:0;padding:2px 7px;background:#2563eb" onclick="event.stopPropagation();editItem('${p.id}','package')">✎</button><button class="btn sm" style="min-width:0;padding:2px 7px;background:${off?'#16a34a':'#999'}" onclick="event.stopPropagation();toggleStock('${p.id}',${off})">${off?'On':'Off'}</button><button class="btn sm red" style="min-width:0;padding:2px 7px" onclick="event.stopPropagation();delItem('${p.id}')">✕</button></div>`:''}</div>`}).join('')}</div>`:''}).join(''):'<p>এখনো কোনো Package নেই</p>';
+  if(isAdmin()&&$('pkgAdmin')){
+    const editingPkg=editingKind==='package',key=editingPkg?('edit:'+editingId):'add';
+    if(key!==lastPkgFormKey){
+      lastPkgFormKey=key;
+      const it=editingPkg?items.find(i=>i.id===editingId):null;
+      $('pkgAdmin').innerHTML=`<div class="adminBox"><h3>🔐 ${editingPkg?'Package Edit করো':'Package যোগ করো'}</h3><select id="npSec"><option value="diamond" ${it&&(it.section||'diamond')==='diamond'?'selected':''}>💎 Diamond</option><option value="weekly" ${it?.section==='weekly'?'selected':''}>📅 Weekly ও Monthly</option><option value="mystery" ${it?.section==='mystery'?'selected':''}>🎁 Mystery Box</option></select><input id="npName" placeholder="Diamond হলে শুধু সংখ্যা (200), বাকিগুলোয় নাম (Weekly)" value="${it?esc(it.name):''}"><input id="npPrice" type="number" placeholder="দাম (Tk)" value="${it?it.price:''}"><button class="btn" onclick="addItem('package')">${editingPkg?'Update করো':'+ Package Add করো'}</button>${editingPkg?`<button class="btn gray" style="margin-top:6px" onclick="cancelEdit()">Cancel</button>`:''}</div>`;
+    }
+  }else if($('pkgAdmin'))$('pkgAdmin').innerHTML='';
   // store
   const cats=['All',...new Set(pr.map(p=>p.cat||'General'))];
   $('catList').innerHTML=cats.map(c=>`<button class="${activeCat===c?'active':''}" onclick="setCat(this.dataset.c)" data-c="${esc(c)}">${esc(c)}</button>`).join('');
   renderProducts();
-  $('prodAdmin').innerHTML=isAdmin()?`<div class="adminBox"><h3>🔐 Product যোগ করো</h3><input id="nName" placeholder="Product নাম"><input id="nPrice" type="number" placeholder="দাম"><input id="nCat" placeholder="Category (যেমন Earbuds)"><input id="nImg" placeholder="ছবির Link (https://...)"><input id="nDetails" placeholder="ডিটেলস (সংক্ষেপে)"><button class="btn" onclick="addItem('product')">+ Product Add করো</button></div>`:'';
+  if(isAdmin()&&$('prodAdmin')){
+    const editingProd=editingKind==='product',key=editingProd?('edit:'+editingId):'add';
+    if(key!==lastProdFormKey){
+      lastProdFormKey=key;
+      const it=editingProd?items.find(i=>i.id===editingId):null;
+      $('prodAdmin').innerHTML=`<div class="adminBox"><h3>🔐 ${editingProd?'Product Edit করো':'Product যোগ করো'}</h3><input id="nName" placeholder="Product নাম" value="${it?esc(it.name):''}"><input id="nPrice" type="number" placeholder="দাম" value="${it?it.price:''}"><input id="nCat" placeholder="Category (যেমন Earbuds)" value="${it?esc(it.cat||''):''}"><input id="nImg" placeholder="ছবির Link (https://...)" value="${it?esc(it.img||''):''}"><input id="nDetails" placeholder="ডিটেলস (সংক্ষেপে)" value="${it?esc(it.details||''):''}"><button class="btn" onclick="addItem('product')">${editingProd?'Update করো':'+ Product Add করো'}</button>${editingProd?`<button class="btn gray" style="margin-top:6px" onclick="cancelEdit()">Cancel</button>`:''}</div>`;
+    }
+  }else if($('prodAdmin'))$('prodAdmin').innerHTML='';
   // orders
-  $('ordersList').innerHTML=myOrders.length?[...myOrders].sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)).map(o=>`<div class="row"><b>${esc(o.name)}</b> - ${o.price} Tk ${badge(o.status)}<br>${o.gameUid?'UID: '+esc(o.gameUid)+'<br>':''}${o.address?'ঠিকানা: '+esc(o.address)+'<br>':''}<small>${time(o.createdAt)}</small></div>`).join(''):'<p style="margin-top:10px">কোনো Order নাই</p>';
+  ['all','pending','done','rejected'].forEach(t=>$('ot_'+t).classList.toggle('active',orderTab===t));
+  const ordList=myOrders.filter(o=>orderTab==='all'||o.status===orderTab);
+  $('ordersList').innerHTML=ordList.length?[...ordList].sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)).map(o=>`<div class="row"><b>${esc(o.name)}</b> - ${o.total||o.price} Tk ${badge(o.status)}<br>${o.gameUid?'UID: '+esc(o.gameUid)+'<br>':''}${o.address?'ঠিকানা: '+esc(o.address)+'<br>':''}<small>${time(o.createdAt)}</small></div>`).join(''):'<p style="margin-top:10px">কোনো Order নাই</p>';
   // deposits
   $('depList').innerHTML=myDeps.length?[...myDeps].sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)).map(d=>`<div class="row"><b>${d.amount} Tk</b> via ${esc(d.method)} ${badge(d.status)}<br>TrxID: ${esc(d.trx)}<br><small>${time(d.createdAt)}</small></div>`).join(''):'<p style="margin-top:10px">কোনো Request নাই</p>';
   // account
@@ -368,24 +395,44 @@ function render(){
     });
     $('statSpend').textContent=totalSpend;$('statWeek').textContent=weekSpend;$('statOrders').textContent=myOrders.length;
   }
+  let salesToday=0,salesWeek=0,salesMonth=0,ordersDoneCount=0;
+  {
+    const now=new Date(),dayStart=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime(),
+      weekStart=dayStart-6*24*60*60*1000,monthStart=new Date(now.getFullYear(),now.getMonth(),1).getTime();
+    allOrdersFull.forEach(o=>{
+      if(o.status!=='done')return;
+      ordersDoneCount++;
+      const amt=o.total||o.price||0,t=o.createdAt?.seconds?o.createdAt.seconds*1000:0;
+      if(t>=dayStart)salesToday+=amt;
+      if(t>=weekStart)salesWeek+=amt;
+      if(t>=monthStart)salesMonth+=amt;
+    });
+  }
   $('accountAdmin').innerHTML=isAdmin()?`<div class="adminBox"><h3>🔐 Admin Panel</h3>
     <div style="display:flex;gap:10px;margin-top:8px">
       <div class="row" style="flex:1;text-align:center;background:#fff"><b style="font-size:20px">${userCount}</b><br><small>মোট User</small></div>
       <div class="row" style="flex:1;text-align:center;background:#fff"><b style="font-size:20px">${installCount}</b><br><small>App Install</small></div>
     </div>
+    <p style="margin-top:14px"><b>💰 বিক্রির হিসাব (Done Order থেকে)</b></p>
+    <div style="display:flex;gap:8px">
+      <div class="row" style="flex:1;text-align:center;background:#fff"><b style="font-size:16px">${salesToday}</b><br><small>আজ</small></div>
+      <div class="row" style="flex:1;text-align:center;background:#fff"><b style="font-size:16px">${salesWeek}</b><br><small>এই সপ্তাহ</small></div>
+      <div class="row" style="flex:1;text-align:center;background:#fff"><b style="font-size:16px">${salesMonth}</b><br><small>এই মাস</small></div>
+    </div>
+    <p style="font-size:12px;color:#888;margin-top:4px">মোট সফল Order: ${ordersDoneCount}</p>
     <details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700">সব User-এর লিস্ট দেখো (${allUsers.length})</summary>
-      ${[...allUsers].sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)).map(u2=>`<div class="row" style="background:#fff;font-size:13px"><b>${esc(u2.name||'(নাম নেই)')}</b> - ${esc(u2.email)}<br>Phone: ${esc(u2.phone||'-')} | Balance: ${u2.balance||0} Tk<br><small>Joined: ${time(u2.createdAt)}</small></div>`).join('')||'<p style="font-size:13px">কেউ এখনো নেই</p>'}
+      ${[...allUsers].sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)).map(u2=>`<div class="row" style="background:#fff;font-size:13px"><b>${esc(u2.name||'(নাম নেই)')}</b> - ${esc(u2.email)}<br>Phone: ${esc(u2.phone||'-')} | Balance: <b>${u2.balance||0} Tk</b><br><small>Joined: ${time(u2.createdAt)}</small><div style="display:flex;gap:6px;margin-top:6px"><input id="adj_${u2.id}" type="number" placeholder="Tk" style="margin:0;padding:8px;flex:1"><button class="btn sm green" onclick="adjustBal('${u2.id}',1)">+</button><button class="btn sm red" onclick="adjustBal('${u2.id}',-1)">−</button></div></div>`).join('')||'<p style="font-size:13px">কেউ এখনো নেই</p>'}
     </details>
     <p style="margin-top:14px"><b>Add Money Requests (${adminDeps.length})</b></p>
     ${adminDeps.map(d=>`<div class="row" style="background:#fff"><b>${d.amount} Tk</b> - ${esc(d.method)}<br>${esc(d.email)}<br>পাঠিয়েছে: ${esc(d.number)}<br>TrxID: <b>${esc(d.trx)}</b><div style="display:flex;gap:8px;margin-top:8px"><button class="btn sm green" onclick="approveDep('${d.id}')">Approve</button><button class="btn sm red" onclick="rejectDep('${d.id}')">Reject</button></div></div>`).join('')||'<p style="font-size:13px;color:#888">কোনো Pending নাই</p>'}
     <p style="margin-top:14px"><b>Pending Orders (${allOrders.length})</b></p>
-    ${allOrders.map(o=>`<div class="row" style="background:#fff"><b>${esc(o.name)}</b> - ${o.price} Tk${o.total?' + Delivery '+o.deliveryCharge+' = <b>'+o.total+' Tk</b>':''}<br>${esc(o.email)}<br>${o.gameUid?'UID: <b>'+esc(o.gameUid)+'</b><br>':''}${o.custName?'কাস্টমার: '+esc(o.custName)+' - '+esc(o.phone)+'<br>':''}${o.address?'ঠিকানা: '+esc(o.address)+'<br>':''}${o.note?'নির্দেশনা: '+esc(o.note)+'<br>':''}<button class="btn sm green" style="margin-top:8px" onclick="doneOrder('${o.id}')">Done</button></div>`).join('')||'<p style="font-size:13px;color:#888">কোনো Pending নাই</p>'}
+    ${allOrders.map(o=>`<div class="row" style="background:#fff"><b>${esc(o.name)}</b> - ${o.price} Tk${o.total?' + Delivery '+o.deliveryCharge+' = <b>'+o.total+' Tk</b>':''}<br>${esc(o.email)}<br>${o.gameUid?'UID: <b>'+esc(o.gameUid)+'</b><br>':''}${o.custName?'কাস্টমার: '+esc(o.custName)+' - '+esc(o.phone)+'<br>':''}${o.address?'ঠিকানা: '+esc(o.address)+'<br>':''}${o.note?'নির্দেশনা: '+esc(o.note)+'<br>':''}<div style="display:flex;gap:8px;margin-top:8px"><button class="btn sm green" onclick="doneOrder('${o.id}')">Done</button><button class="btn sm red" onclick="rejectOrder('${o.id}')">Reject${o.type==='topup'?' + টাকা ফেরত':''}</button></div></div>`).join('')||'<p style="font-size:13px;color:#888">কোনো Pending নাই</p>'}
   </div>`:'';
 }
 function renderProducts(){
   const q=($('searchInput').value||'').toLowerCase(),pr=items.filter(i=>i.kind==='product');
   const list=pr.filter(p=>(activeCat==='All'||(p.cat||'General')===activeCat)&&p.name.toLowerCase().includes(q));
-  $('storeGrid').innerHTML=list.map(p=>`<div class="prod"><img src="${esc(p.img)}" alt="" onclick="openProduct('${p.id}')"><div><b>${esc(p.name)}</b><p>${p.price} Tk</p><div style="padding:0;display:flex;gap:6px"><button class="btn sm" style="flex:1" onclick="openProduct('${p.id}')">Order করো</button>${isAdmin()?`<button class="btn sm red" onclick="delItem('${p.id}')">✕</button>`:''}</div></div></div>`).join('')||'<p>Product পাওয়া যায় নাই</p>';
+  $('storeGrid').innerHTML=list.map(p=>{const off=p.available===false;return `<div class="prod" style="${off?'opacity:.5':''}"><img src="${esc(p.img)}" alt="" onclick="openProduct('${p.id}')">${off?'<div style=\'position:absolute;background:#e2136e;color:#fff;font-size:11px;font-weight:800;padding:2px 8px;border-radius:8px;margin:6px\'>Out of Stock</div>':''}<div><b>${esc(p.name)}</b><p>${p.price} Tk</p><div style="padding:0;display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" style="flex:1" ${off?'disabled':''} onclick="openProduct('${p.id}')">${off?'Stock নেই':'Order করো'}</button>${isAdmin()?`<button class="btn sm" style="background:#2563eb" onclick="editItem('${p.id}','product')">✎</button><button class="btn sm" style="background:${off?'#16a34a':'#999'}" onclick="toggleStock('${p.id}',${off})">${off?'On':'Off'}</button><button class="btn sm red" onclick="delItem('${p.id}')">✕</button>`:''}</div></div></div>`}).join('')||'<p>Product পাওয়া যায় নাই</p>';
   $('homeGrid').innerHTML=pr.slice(0,4).map(p=>`<div class="prod" onclick="openProduct('${p.id}')"><img src="${esc(p.img)}" alt=""><div><b>${esc(p.name)}</b><p>${p.price} Tk</p></div></div>`).join('')||'<p>এখনো Product নেই</p>';
 }
 window.setCat=c=>{activeCat=c;render()};
@@ -410,6 +457,7 @@ async function placeOrder(item,extra,kind){
 window.buyPkg=async()=>{
   const p=items.find(i=>i.id===selPkg),uid=$('uidInput').value.trim();
   if(!p){toast('একটা Package Select করো');return}
+  if(p.available===false){toast('এই Package এখন Out of Stock');selPkg=null;render();return}
   if(!/^\d{6,15}$/.test(uid)){toast('সঠিক UID দাও');return}
   if(!(await showConfirm(`${p.name} - ${p.price} Tk\nUID: ${uid}`)))return;
   if(await placeOrder(p,{gameUid:uid},'topup')){
@@ -508,13 +556,31 @@ window.approveDep=async id=>{
   try{const b=writeBatch(db);b.update(doc(db,'deposits',id),{status:'approved'});b.update(doc(db,'users',d.uid),{balance:increment(d.amount)});await b.commit();toast('Approved ✅')}catch(x){toast('সমস্যা: '+x.code)}
 };
 window.rejectDep=async id=>{if(!(await showConfirm('এই Request Reject করবে?')))return;try{await updateDoc(doc(db,'deposits',id),{status:'rejected'})}catch(x){toast('সমস্যা: '+x.code)}};
+window.rejectOrder=async id=>{
+  const o=allOrders.find(x=>x.id===id);if(!o)return;
+  if(!(await showConfirm(o.type==='topup'?`${o.name} Reject করবে?\n${o.price} Tk কাস্টমারের ব্যালেন্সে ফেরত যাবে।`:`${o.name} Reject করবে?`)))return;
+  try{const b=writeBatch(db);b.update(doc(db,'orders',id),{status:'rejected'});if(o.type==='topup')b.update(doc(db,'users',o.uid),{balance:increment(o.price)});await b.commit();toast('Reject হয়েছে'+(o.type==='topup'?', টাকা ফেরত গেছে':''))}catch(x){toast('সমস্যা: '+x.code)}
+};
+window.adjustBal=async(uid,sign)=>{
+  const el=document.getElementById('adj_'+uid),a=parseInt(el.value,10);
+  if(!(a>0)){toast('সঠিক পরিমাণ দাও');return}
+  if(!(await showConfirm(`${sign>0?'যোগ':'বিয়োগ'} করবে: ${a} Tk`)))return;
+  try{await updateDoc(doc(db,'users',uid),{balance:increment(sign*a)});toast('ব্যালেন্স আপডেট হয়েছে ✅');el.value=''}catch(x){toast('সমস্যা: '+x.code)}
+};
 window.doneOrder=async id=>{try{await updateDoc(doc(db,'orders',id),{status:'done'})}catch(x){toast('সমস্যা: '+x.code)}};
 window.addItem=async kind=>{
-  const f=kind==='package'?{name:$('npName').value.trim(),price:parseInt($('npPrice').value,10)}:{name:$('nName').value.trim(),price:parseInt($('nPrice').value,10),cat:$('nCat').value.trim()||'General',img:$('nImg').value.trim(),details:$('nDetails').value.trim()};
+  const f=kind==='package'?{name:(()=>{const n=$('npName').value.trim();return /^\d+$/.test(n)?n+' Diamond':n})(),price:parseInt($('npPrice').value,10),section:$('npSec').value}:{name:$('nName').value.trim(),price:parseInt($('nPrice').value,10),cat:$('nCat').value.trim()||'General',img:$('nImg').value.trim(),details:$('nDetails').value.trim()};
   if(!f.name||!(f.price>0)){toast('নাম + দাম দাও');return}
   if(kind==='product'&&!/^https:\/\//.test(f.img||''))f.img='icon-192.png';
-  try{await addDoc(collection(db,'items'),{kind,...f});toast('Add হয়েছে ✅')}catch(x){toast('সমস্যা: '+x.code)}
+  const isEdit=editingKind===kind&&editingId;
+  try{
+    if(isEdit){await updateDoc(doc(db,'items',editingId),f);toast('Update হয়েছে ✅');cancelEdit()}
+    else{await addDoc(collection(db,'items'),{kind,available:true,...f});toast('Add হয়েছে ✅')}
+  }catch(x){toast('সমস্যা: '+x.code)}
 };
+window.editItem=(id,kind)=>{editingId=id;editingKind=kind;if(kind==='package')lastPkgFormKey=null;else lastProdFormKey=null;render()};
+window.cancelEdit=()=>{editingId=null;editingKind=null;lastPkgFormKey=null;lastProdFormKey=null;render()};
+window.toggleStock=async(id,currentlyOff)=>{try{await updateDoc(doc(db,'items',id),{available:!!currentlyOff})}catch(x){toast('সমস্যা: '+x.code)}};
 window.delItem=async id=>{if(!(await showConfirm('ডিলিট করবে?')))return;try{await deleteDoc(doc(db,'items',id))}catch(x){toast('সমস্যা: '+x.code)}};
 let pendingPhoto=null;
 window.openEditProfile=()=>{
