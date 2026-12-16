@@ -7,8 +7,8 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <title>MF STORE - Free Fire Diamond Top Up & Online Shop</title>
-<meta name="description" content="MF STORE - Free Fire Diamond ও Weekly/Monthly টপ আপ সরাসরি UID দিয়ে, আর ইলেকট্রনিক্স প্রোডাক্ট কেনাকাটা। bKash/Nagad দিয়ে Add Money, দ্রুত Delivery।">
-<meta name="keywords" content="MF STORE, Free Fire Top Up, Diamond Top Up Bangladesh, FF UID Top Up, bKash Nagad top up">
+<meta name="description" content="MF STORE - Free Fire Diamond ও Weekly/Monthly টপ আপ সরাসরি UID দিয়ে, আর Hoodie সহ বিভিন্ন প্রোডাক্ট কেনাকাটা, Cash on Delivery। bKash/Nagad দিয়ে Add Money।">
+<meta name="keywords" content="MF STORE, Free Fire Top Up, Diamond Top Up Bangladesh, FF UID Top Up, bKash Nagad top up, Hoodie Bangladesh">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif;touch-action:manipulation}
 body{background:#f2f2f2;display:flex;justify-content:center}
@@ -57,7 +57,7 @@ input,select{width:100%;padding:13px;border:1px solid #ddd;border-radius:12px;ma
 .cats button.active{background:#111;color:#fff}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .prod{border:1px solid #eee;border-radius:14px;overflow:hidden;background:#fff;position:relative}
-.prod img{width:100%;height:140px;object-fit:contain;background:#f7f7f7}
+.prod img{width:100%;height:140px;object-fit:contain;background:#fff}
 .prod div{padding:10px}.prod b{font-size:14px}.prod p{color:#e2136e;font-weight:800;margin:4px 0}
 .bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:420px;background:#fff;display:flex;justify-content:space-around;padding:10px 0;border-top:1px solid #eee;z-index:20}
 .bottom div{text-align:center;font-size:12px;cursor:pointer;flex:1}
@@ -95,7 +95,6 @@ label{font-size:13px;color:#555}
     <label>Password</label><input id="passInput" type="password" placeholder="কমপক্ষে ৬ অক্ষর">
     <button class="btn" id="authBtn" onclick="emailAuth()">Login</button>
     <p style="text-align:center;margin:12px 0;font-size:14px"><a href="#" onclick="toggleAuth();return false" id="authToggle">নতুন Account খোলো</a></p>
-    <p style="text-align:center;margin:-4px 0 12px;font-size:13px"><a href="#" onclick="forgotPassword();return false">পাসওয়ার্ড ভুলে গেছো?</a></p>
     <button class="btn google" onclick="googleLogin()"><span style="color:#4285f4">G</span> Continue with Google</button>
     <button class="btn blue hidden" id="installBtn" onclick="installApp()">📲 Install App</button>
   </div>
@@ -147,7 +146,7 @@ label{font-size:13px;color:#555}
   <!-- PRODUCT DETAIL -->
   <div id="productPage" class="page hidden">
     <button class="btn gray" style="width:auto;padding:8px 16px" onclick="go('store')">← Back</button>
-    <img id="pd_img" src="" alt="" style="width:100%;height:220px;object-fit:contain;border-radius:14px;margin-top:10px;background:#f7f7f7">
+    <img id="pd_img" src="" alt="" style="width:100%;height:220px;object-fit:contain;border-radius:14px;margin-top:10px;background:#fff;border:1px solid #eee">
     <h2 id="pd_name" style="margin-top:12px"></h2>
     <p id="pd_price" style="color:#e2136e;font-weight:800;font-size:18px"></p>
     <p id="pd_details" style="color:#444;font-size:14px;line-height:1.6;margin:8px 0 14px"></p>
@@ -179,7 +178,6 @@ label{font-size:13px;color:#555}
     <div class="cats" id="orderTabs">
       <button onclick="setOrderTab('all')" id="ot_all">সব</button>
       <button onclick="setOrderTab('pending')" id="ot_pending">Pending</button>
-      <button onclick="setOrderTab('processing')" id="ot_processing">Processing</button>
       <button onclick="setOrderTab('done')" id="ot_done">Done</button>
       <button onclick="setOrderTab('rejected')" id="ot_rejected">Rejected</button>
     </div>
@@ -210,14 +208,14 @@ label{font-size:13px;color:#555}
       <div id="avatarInit" style="width:84px;height:84px;border-radius:50%;background:#7b2fff;color:#fff;font-size:34px;font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto">M</div>
       <h2 id="pName2" style="margin-top:10px"></h2>
     </div>
-    <div id="rankCard" style="background:linear-gradient(160deg,#3a3f55,#20232e);border-radius:18px;padding:18px;color:#fff;text-align:center;margin-bottom:14px">
-      <div id="rankIcon" style="width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 8px;border:2px solid rgba(255,255,255,.3)">🥉</div>
-      <small style="opacity:.7;letter-spacing:1px">CURRENT RANK</small>
-      <h2 id="rankName" style="margin:2px 0 6px">Bronze</h2>
-      <p id="rankMsg" style="font-size:13px;opacity:.85;margin-bottom:10px"></p>
-      <div style="display:flex;justify-content:space-between;font-size:12px;opacity:.8"><span id="rankRange"></span><span id="rankPct"></span></div>
-      <div style="background:rgba(255,255,255,.15);border-radius:8px;height:8px;margin-top:4px;overflow:hidden"><div id="rankBar" style="background:linear-gradient(90deg,#f7b733,#fc4a1a);height:100%;width:0%"></div></div>
-      <p id="rankNext" style="font-size:12px;margin-top:8px;opacity:.85"></p>
+    <div id="rankCard" style="background:linear-gradient(160deg,#3a3f55,#20232e);border-radius:16px;padding:12px;color:#fff;text-align:center;margin-bottom:14px">
+      <div id="rankIcon" style="width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;margin:0 auto 6px;border:2px solid rgba(255,255,255,.3);overflow:hidden"><img id="rankIconImg" src="" style="width:100%;height:100%;object-fit:contain;padding:4px"></div>
+      <small style="opacity:.7;letter-spacing:1px;font-size:10px">CURRENT RANK</small>
+      <h2 id="rankName" style="margin:2px 0 4px;font-size:18px">Bronze</h2>
+      <p id="rankMsg" style="font-size:12px;opacity:.85;margin-bottom:8px"></p>
+      <div style="display:flex;justify-content:space-between;font-size:11px;opacity:.8"><span id="rankRange"></span><span id="rankPct"></span></div>
+      <div style="background:rgba(255,255,255,.15);border-radius:8px;height:6px;margin-top:4px;overflow:hidden"><div id="rankBar" style="background:linear-gradient(90deg,#f7b733,#fc4a1a);height:100%;width:0%"></div></div>
+      <p id="rankNext" style="font-size:11px;margin-top:6px;opacity:.85"></p>
     </div>
     <div class="mid3" style="margin:0 0 14px">
       <div style="cursor:default"><small style="font-weight:400;font-size:11px">TOTAL SPEND</small><br><b id="statSpend" style="font-size:16px">0</b> Tk</div>
@@ -228,6 +226,10 @@ label{font-size:13px;color:#555}
     <div class="info"><i>✉️</i><div><small>EMAIL</small><b id="pEmail" style="word-break:break-all"></b></div></div>
     <div class="info"><i>🧾</i><div><small>USER ID</small><b id="pUid"></b></div></div>
     <div class="info"><i>💰</i><div><small>BALANCE</small><b id="pBal"></b></div></div>
+    <div style="margin-top:18px">
+      <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Your Path</h3><span id="pathCount" style="background:#f3e8ff;color:#7b2fff;font-weight:800;font-size:12px;padding:3px 10px;border-radius:10px"></span></div>
+      <div id="pathList" style="margin-top:10px"></div>
+    </div>
     <div id="accountAdmin"></div>
     <button class="btn red" style="margin-top:12px" onclick="logout()">Logout</button>
   </div>
@@ -259,6 +261,29 @@ label{font-size:13px;color:#555}
     <div id="usersList" style="margin-top:6px"></div>
   </div>
 
+  <!-- ITEM EDIT (ADMIN) -->
+  <div id="itemEditPage" class="page hidden">
+    <button onclick="go('home')" style="background:#f2f2f2;border:none;width:40px;height:40px;border-radius:50%;font-size:18px">←</button>
+    <h2 id="ie_title" style="margin:12px 0">Item Edit করো</h2>
+    <label>নাম</label><input id="ie_name" placeholder="নাম">
+    <label>দাম (Tk)</label><input id="ie_price" type="number" placeholder="দাম">
+    <label style="display:flex;align-items:center;gap:8px;margin-top:10px"><input id="ie_available" type="checkbox" style="width:18px;height:18px"> স্টকে আছে (Available)</label>
+    <div id="ie_pkgFields" class="hidden">
+      <label>Section</label>
+      <select id="ie_section"><option value="diamond">💎 Diamond</option><option value="weekly">📅 Weekly ও Monthly</option><option value="mystery">🎁 Mystery Box</option></select>
+    </div>
+    <div id="ie_prodFields" class="hidden">
+      <label>Category</label><input id="ie_cat" placeholder="Category">
+      <label>ছবির Link</label><input id="ie_img" placeholder="https://...">
+      <label>ডিটেলস</label><input id="ie_details" placeholder="ডিটেলস">
+      <label>রং (কমা দিয়ে আলাদা)</label><input id="ie_colors" placeholder="Black,Off-White">
+      <label>সাইজ (কমা দিয়ে আলাদা)</label><input id="ie_sizes" placeholder="M,L,XL">
+      <label style="display:flex;align-items:center;gap:8px;margin-top:10px"><input id="ie_trending" type="checkbox" style="width:18px;height:18px"> ⭐ Trending (Home-এ দেখাবে)</label>
+    </div>
+    <button class="btn blue" style="margin-top:14px" onclick="saveItemEdit()">Save করো</button>
+    <button class="btn red" style="margin-top:8px" onclick="deleteItemFromEdit()">ডিলিট করো</button>
+  </div>
+
   <div class="support hidden" id="supportBtn" onclick="openWhatsApp()">🎧</div>
 </div>
 
@@ -274,13 +299,13 @@ label{font-size:13px;color:#555}
 <div id="bottomNav" class="bottom hidden">
   <div onclick="go('home')">🏠<br>Home</div>
   <div onclick="go('orders')">📦<br>My Orders</div>
-  <div><div class="add" onclick="go('addmoney')">+</div>Add Money</div>
+  <div onclick="go('addmoney')">➕<br>Add Money</div>
   <div onclick="go('account')">👤<br>My Account</div>
 </div>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signInWithRedirect,signOut,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signInWithRedirect,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,doc,getDoc,setDoc,updateDoc,addDoc,deleteDoc,collection,query,where,orderBy,limit,onSnapshot,writeBatch,increment,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={
@@ -338,12 +363,6 @@ window.googleLogin=async()=>{
   }
 };
 window.logout=async()=>{await signOut(auth)};
-window.forgotPassword=async()=>{
-  const e=$('emailInput').value.trim();
-  if(!e||!e.includes('@')){toast('আগে উপরে তোমার Email লেখো');return}
-  try{await sendPasswordResetEmail(auth,e);toast('📩 '+e+'-এ Reset লিংক পাঠানো হয়েছে, Inbox চেক করো')}catch(x){toast(errMsg(x))}
-};
-
 setTimeout(()=>{if($('bootScreen'))$('bootScreen').style.display='none'},6000);
 onAuthStateChanged(auth,async u=>{
   unsubs.forEach(f=>f());unsubs=[];user=u;me=null;
@@ -384,7 +403,7 @@ onAuthStateChanged(auth,async u=>{
 });
 
 /* ---------- NAV ---------- */
-const PAGES=['login','home','topup','store','product','orders','addMoney','account','profile','users'];
+const PAGES=['login','home','topup','store','product','orders','addMoney','account','profile','users','itemEdit'];
 function show(p){PAGES.forEach(x=>$(x+'Page').classList.add('hidden'));$(p).classList.remove('hidden');
   const inApp=p!=='loginPage';['bottomNav','supportBtn','wallet'].forEach(i=>$(i).classList.toggle('hidden',!inApp));window.scrollTo(0,0)}
 window.go=p=>{
@@ -402,29 +421,25 @@ function render(){
   const pk=items.filter(i=>i.kind==='package').sort((a,b)=>a.price-b.price),pr=items.filter(i=>i.kind==='product');
   // topup
   const SECS=[['diamond','💎 Diamond'],['weekly','📅 Weekly ও Monthly'],['mystery','🎁 Mystery Box']];
-  $('pkgList').innerHTML=pk.length?SECS.map(([k,t])=>{const L=pk.filter(p=>(p.section||'diamond')===k);return L.length?`<div class="secTitle">${t}</div><div class="pkgGrid">${L.map(p=>{const off=p.available===false;return `<div class="pkg ${selPkg===p.id?'selected':''}" style="${off?'opacity:.45':''}" onclick="${off?'':`selPackage('${p.id}')`}"><span>${esc(p.name)}</span><b>${p.price} Tk</b>${off?'<small style=\'color:#e2136e;font-weight:800\'>Out of Stock</small>':''}${isAdmin()?`<div style="position:absolute;top:4px;right:4px;display:flex;gap:4px"><button class="btn sm" style="min-width:0;padding:2px 7px;background:#2563eb" onclick="event.stopPropagation();editItem('${p.id}','package')">✎</button><button class="btn sm" style="min-width:0;padding:2px 7px;background:${off?'#16a34a':'#999'}" onclick="event.stopPropagation();toggleStock('${p.id}',${off})">${off?'On':'Off'}</button><button class="btn sm red" style="min-width:0;padding:2px 7px" onclick="event.stopPropagation();delItem('${p.id}')">✕</button></div>`:''}</div>`}).join('')}</div>`:''}).join(''):'<p>এখনো কোনো Package নেই</p>';
+  $('pkgList').innerHTML=pk.length?SECS.map(([k,t])=>{const L=pk.filter(p=>(p.section||'diamond')===k);return L.length?`<div class="secTitle">${t}</div><div class="pkgGrid">${L.map(p=>{const off=p.available===false;return `<div class="pkg ${selPkg===p.id?'selected':''}" style="${off?'opacity:.45':''}" onclick="${off?'':`selPackage('${p.id}')`}"><span>${esc(p.name)}</span><b>${p.price} Tk</b>${off?'<small style=\'color:#e2136e;font-weight:800\'>Out of Stock</small>':''}${isAdmin()?`<div style="position:absolute;top:4px;right:4px;display:flex;gap:4px"><button class="btn sm" style="min-width:0;padding:2px 7px;background:#2563eb" onclick="event.stopPropagation();openItemEdit('${p.id}','package')">✎</button><button class="btn sm red" style="min-width:0;padding:2px 7px" onclick="event.stopPropagation();delItem('${p.id}')">✕</button></div>`:''}</div>`}).join('')}</div>`:''}).join(''):'<p>এখনো কোনো Package নেই</p>';
   if(isAdmin()&&$('pkgAdmin')){
-    const editingPkg=editingKind==='package',key=editingPkg?('edit:'+editingId):'add';
-    if(key!==lastPkgFormKey){
-      lastPkgFormKey=key;
-      const it=editingPkg?items.find(i=>i.id===editingId):null;
-      $('pkgAdmin').innerHTML=`<div class="adminBox"><h3>🔐 ${editingPkg?'Package Edit করো':'Package যোগ করো'}</h3><select id="npSec"><option value="diamond" ${it&&(it.section||'diamond')==='diamond'?'selected':''}>💎 Diamond</option><option value="weekly" ${it?.section==='weekly'?'selected':''}>📅 Weekly ও Monthly</option><option value="mystery" ${it?.section==='mystery'?'selected':''}>🎁 Mystery Box</option></select><input id="npName" placeholder="Diamond হলে শুধু সংখ্যা (200), বাকিগুলোয় নাম (Weekly)" value="${it?esc(it.name):''}"><input id="npPrice" type="number" placeholder="দাম (Tk)" value="${it?it.price:''}"><button class="btn" onclick="addItem('package')">${editingPkg?'Update করো':'+ Package Add করো'}</button>${editingPkg?`<button class="btn gray" style="margin-top:6px" onclick="cancelEdit()">Cancel</button>`:''}</div>`;
+    if(!lastPkgFormKey){
+      lastPkgFormKey='add';
+      $('pkgAdmin').innerHTML=`<div class="adminBox"><h3>🔐 Package যোগ করো</h3><select id="npSec"><option value="diamond">💎 Diamond</option><option value="weekly">📅 Weekly ও Monthly</option><option value="mystery">🎁 Mystery Box</option></select><input id="npName" placeholder="Diamond হলে শুধু সংখ্যা (200), বাকিগুলোয় নাম (Weekly)"><input id="npPrice" type="number" placeholder="দাম (Tk)"><button class="btn" onclick="addItem('package')">+ Package Add করো</button></div>`;
     }
-  }else if($('pkgAdmin'))$('pkgAdmin').innerHTML='';
+  }else if($('pkgAdmin')){$('pkgAdmin').innerHTML='';lastPkgFormKey=null}
   // store
   const cats=['All',...new Set(pr.map(p=>p.cat||'General'))];
   $('catList').innerHTML=cats.map(c=>`<button class="${activeCat===c?'active':''}" onclick="setCat(this.dataset.c)" data-c="${esc(c)}">${esc(c)}</button>`).join('');
   renderProducts();
   if(isAdmin()&&$('prodAdmin')){
-    const editingProd=editingKind==='product',key=editingProd?('edit:'+editingId):'add';
-    if(key!==lastProdFormKey){
-      lastProdFormKey=key;
-      const it=editingProd?items.find(i=>i.id===editingId):null;
-      $('prodAdmin').innerHTML=`<div class="adminBox"><h3>🔐 ${editingProd?'Product Edit করো':'Product যোগ করো'}</h3><input id="nName" placeholder="Product নাম" value="${it?esc(it.name):''}"><input id="nPrice" type="number" placeholder="দাম" value="${it?it.price:''}"><input id="nCat" placeholder="Category (যেমন Earbuds)" value="${it?esc(it.cat||''):''}"><input id="nImg" placeholder="ছবির Link (https://...)" value="${it?esc(it.img||''):''}"><input id="nDetails" placeholder="ডিটেলস (সংক্ষেপে)" value="${it?esc(it.details||''):''}"><input id="nColors" placeholder="রং (কমা দিয়ে আলাদা, যেমন: Black,Off-White) — না থাকলে ফাঁকা রাখো" value="${it?.colors?esc(it.colors.join(',')):''}"><input id="nSizes" placeholder="সাইজ (কমা দিয়ে আলাদা, যেমন: M,L,XL) — না থাকলে ফাঁকা রাখো" value="${it?.sizes?esc(it.sizes.join(',')):''}"><button class="btn" onclick="addItem('product')">${editingProd?'Update করো':'+ Product Add করো'}</button>${editingProd?`<button class="btn gray" style="margin-top:6px" onclick="cancelEdit()">Cancel</button>`:''}</div>`;
+    if(!lastProdFormKey){
+      lastProdFormKey='add';
+      $('prodAdmin').innerHTML=`<div class="adminBox"><h3>🔐 Product যোগ করো</h3><input id="nName" placeholder="Product নাম"><input id="nPrice" type="number" placeholder="দাম"><input id="nCat" placeholder="Category (যেমন Earbuds)"><input id="nImg" placeholder="ছবির Link (https://...)"><input id="nDetails" placeholder="ডিটেলস (সংক্ষেপে)"><input id="nColors" placeholder="রং (কমা দিয়ে আলাদা, যেমন: Black,Off-White) — না থাকলে ফাঁকা রাখো"><input id="nSizes" placeholder="সাইজ (কমা দিয়ে আলাদা, যেমন: M,L,XL) — না থাকলে ফাঁকা রাখো"><button class="btn" onclick="addItem('product')">+ Product Add করো</button></div>`;
     }
-  }else if($('prodAdmin'))$('prodAdmin').innerHTML='';
+  }else if($('prodAdmin')){$('prodAdmin').innerHTML='';lastProdFormKey=null}
   // orders
-  ['all','pending','processing','done','rejected'].forEach(t=>$('ot_'+t).classList.toggle('active',orderTab===t));
+  ['all','pending','done','rejected'].forEach(t=>$('ot_'+t).classList.toggle('active',orderTab===t));
   const ordList=myOrders.filter(o=>orderTab==='all'||o.status===orderTab);
   $('ordersList').innerHTML=ordList.length?[...ordList].sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)).map(o=>`<div class="row"><b>${esc(o.name)}</b> - ${o.total||o.price} Tk ${badge(o.status)}<br>${o.gameUid?'UID: '+esc(o.gameUid)+'<br>':''}${o.color?'রং: '+esc(o.color)+' ':''}${o.size?'সাইজ: '+esc(o.size)+'<br>':''}${o.address?'ঠিকানা: '+esc(o.address)+'<br>':''}${o.deliveryEta&&o.status!=='done'?'🚚 আনুমানিক ডেলিভারি: '+esc(o.deliveryEta)+'<br>':''}<small>${time(o.createdAt)}</small></div>`).join(''):'<p style="margin-top:10px">কোনো Order নাই</p>';
   // deposits
@@ -470,14 +485,14 @@ function render(){
     <p style="margin-top:14px"><b>Add Money Requests (${adminDeps.length})</b></p>
     ${adminDeps.map(d=>`<div class="row" style="background:#fff"><b>${d.amount} Tk</b> - ${esc(d.method)}<br>${esc(d.email)}<br>পাঠিয়েছে: ${esc(d.number)}<br>TrxID: <b>${esc(d.trx)}</b><div style="display:flex;gap:8px;margin-top:8px"><button class="btn sm green" onclick="approveDep('${d.id}')">Approve</button><button class="btn sm red" onclick="rejectDep('${d.id}')">Reject</button></div></div>`).join('')||'<p style="font-size:13px;color:#888">কোনো Pending নাই</p>'}
     <p style="margin-top:14px"><b>Pending Orders (${allOrders.length})</b></p>
-    ${allOrders.map(o=>`<div class="row" style="background:#fff"><b>${esc(o.name)}</b> - ${o.price} Tk${o.total?' + Delivery '+o.deliveryCharge+' = <b>'+o.total+' Tk</b>':''}<br>${esc(o.email)}<br>${o.gameUid?'UID: <b>'+esc(o.gameUid)+'</b><br>':''}${o.color?'রং: <b>'+esc(o.color)+'</b> ':''}${o.size?'সাইজ: <b>'+esc(o.size)+'</b><br>':''}${o.custName?'কাস্টমার: '+esc(o.custName)+' - '+esc(o.phone)+'<br>':''}${o.address?'ঠিকানা: '+esc(o.address)+'<br>':''}${o.deliveryEta?'🚚 ETA: '+esc(o.deliveryEta)+'<br>':''}${o.note?'নির্দেশনা: '+esc(o.note)+'<br>':''}<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">${o.status!=='processing'?`<button class="btn sm" style="background:#2563eb" onclick="processOrder('${o.id}')">Processing</button>`:''}<button class="btn sm green" onclick="doneOrder('${o.id}')">Done</button><button class="btn sm red" onclick="rejectOrder('${o.id}')">Reject${o.type==='topup'?' + টাকা ফেরত':''}</button></div></div>`).join('')||'<p style="font-size:13px;color:#888">কোনো Pending নাই</p>'}
+    ${allOrders.map(o=>`<div class="row" style="background:#fff"><b>${esc(o.name)}</b> - ${o.price} Tk${o.total?' + Delivery '+o.deliveryCharge+' = <b>'+o.total+' Tk</b>':''}<br>${esc(o.email)}<br>${o.gameUid?'UID: <b>'+esc(o.gameUid)+'</b><br>':''}${o.color?'রং: <b>'+esc(o.color)+'</b> ':''}${o.size?'সাইজ: <b>'+esc(o.size)+'</b><br>':''}${o.custName?'কাস্টমার: '+esc(o.custName)+' - '+esc(o.phone)+'<br>':''}${o.address?'ঠিকানা: '+esc(o.address)+'<br>':''}${o.deliveryEta?'🚚 ETA: '+esc(o.deliveryEta)+'<br>':''}${o.note?'নির্দেশনা: '+esc(o.note)+'<br>':''}<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn sm green" onclick="doneOrder('${o.id}')">Done</button><button class="btn sm red" onclick="rejectOrder('${o.id}')">Reject${o.type==='topup'?' + টাকা ফেরত':''}</button></div></div>`).join('')||'<p style="font-size:13px;color:#888">কোনো Pending নাই</p>'}
   </div>`:'';
   renderUsersPage();
 }
 function renderProducts(){
   const q=($('searchInput').value||'').toLowerCase(),pr=items.filter(i=>i.kind==='product');
   const list=pr.filter(p=>(activeCat==='All'||(p.cat||'General')===activeCat)&&p.name.toLowerCase().includes(q));
-  $('storeGrid').innerHTML=list.map(p=>{const off=p.available===false;return `<div class="prod" style="${off?'opacity:.5':''}"><img src="${esc(p.img)}" alt="" onclick="openProduct('${p.id}')">${off?'<div style=\'position:absolute;background:#e2136e;color:#fff;font-size:11px;font-weight:800;padding:2px 8px;border-radius:8px;margin:6px\'>Out of Stock</div>':''}<div><b>${esc(p.name)}</b><p>${p.price} Tk</p><div style="padding:0;display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" style="flex:1" ${off?'disabled':''} onclick="openProduct('${p.id}')">${off?'Stock নেই':'Order করো'}</button>${isAdmin()?`<button class="btn sm" style="background:#2563eb" onclick="editItem('${p.id}','product')">✎</button><button class="btn sm" style="background:${off?'#16a34a':'#999'}" onclick="toggleStock('${p.id}',${off})">${off?'On':'Off'}</button><button class="btn sm" style="background:${p.trending?'#f59e0b':'#999'}" onclick="toggleTrending('${p.id}',!!p.trending)">${p.trending?'★ Trending':'☆ Trending করো'}</button><button class="btn sm red" onclick="delItem('${p.id}')">✕</button>`:''}</div></div></div>`}).join('')||'<p>Product পাওয়া যায় নাই</p>';
+  $('storeGrid').innerHTML=list.map(p=>{const off=p.available===false;return `<div class="prod" style="${off?'opacity:.5':''}"><img src="${esc(p.img)}" alt="" onclick="openProduct('${p.id}')">${off?'<div style=\'position:absolute;background:#e2136e;color:#fff;font-size:11px;font-weight:800;padding:2px 8px;border-radius:8px;margin:6px\'>Out of Stock</div>':''}<div><b>${esc(p.name)}</b><p>${p.price} Tk</p><div style="padding:0;display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" style="flex:1" ${off?'disabled':''} onclick="openProduct('${p.id}')">${off?'Stock নেই':'Order করো'}</button>${isAdmin()?`<button class="btn sm" style="background:#2563eb" onclick="openItemEdit('${p.id}','product')">✎</button><button class="btn sm red" onclick="delItem('${p.id}')">✕</button>`:''}</div></div></div>`}).join('')||'<p>Product পাওয়া যায় নাই</p>';
   const trendingList=pr.filter(p=>p.trending);
   $('latestOrdersWrap').classList.toggle('hidden',latestActivity.length===0);
   $('latestOrdersTrack').innerHTML=latestActivity.map(a=>`<div class="row" style="margin-top:8px;font-size:13px"><b>${esc(a.name)}</b> - ${a.price} Tk ✅</div>`).join('');
@@ -509,11 +524,14 @@ async function placeOrder(item,extra,kind,deduct=0){
 window.checkUidName=async()=>{
   const uid=$('uidInput').value.trim(),box=$('uidNameResult');
   if(!/^\d{6,15}$/.test(uid)){toast('সঠিক UID দাও');return}
-  box.innerHTML='⏳ চেক করা হচ্ছে...';
+  box.innerHTML='⏳ চেক করা হচ্ছে... (সার্ভার ঘুমিয়ে থাকলে প্রথমবার দেরি হতে পারে)';
+  box.style.color='#888';
   try{
-    const res=await fetch(`https://bhauxinfo2.vercel.app/bhau?uid=${uid}&region=BD`);
+    const ctrl=new AbortController(),t=setTimeout(()=>ctrl.abort(),60000);
+    const res=await fetch(`https://auraffxserverinfocheckerapi.onrender.com/api/player?uid=${uid}`,{signal:ctrl.signal});
+    clearTimeout(t);
     const data=await res.json();
-    const name=(data?.basicInfo&&data.basicInfo.nickname)||data?.nickname;
+    const name=data?.name||(data?.player&&data.player.name);
     box.innerHTML=name?`✅ নাম পাওয়া গেছে: <b>${esc(name)}</b>`:'⚠️ নাম পাওয়া যায়নি, UID আবার ভালো করে চেক করো';
     box.style.color=name?'#16a34a':'#e2136e';
   }catch(x){box.innerHTML='⚠️ এখন চেক করা যাচ্ছে না, UID ভালো করে দেখে Order করো';box.style.color='#e2136e'}
@@ -732,45 +750,78 @@ window.adjustBal=async(uid,sign)=>{
   try{await updateDoc(doc(db,'users',uid),{balance:increment(sign*a)});toast('ব্যালেন্স আপডেট হয়েছে ✅');el.value=''}catch(x){toast('সমস্যা: '+x.code)}
 };
 window.doneOrder=async id=>{try{await updateDoc(doc(db,'orders',id),{status:'done'})}catch(x){toast('সমস্যা: '+x.code)}};
-window.processOrder=async id=>{try{await updateDoc(doc(db,'orders',id),{status:'processing'})}catch(x){toast('সমস্যা: '+x.code)}};
+const splitCsv=v=>v.split(',').map(x=>x.trim()).filter(Boolean);
 window.addItem=async kind=>{
-  const splitCsv=v=>v.split(',').map(x=>x.trim()).filter(Boolean);
   const f=kind==='package'?{name:(()=>{const n=$('npName').value.trim();return /^\d+$/.test(n)?n+' Diamond':n})(),price:parseInt($('npPrice').value,10),section:$('npSec').value}:{name:$('nName').value.trim(),price:parseInt($('nPrice').value,10),cat:$('nCat').value.trim()||'General',img:$('nImg').value.trim(),details:$('nDetails').value.trim(),colors:splitCsv($('nColors').value),sizes:splitCsv($('nSizes').value)};
   if(!f.name||!(f.price>0)){toast('নাম + দাম দাও');return}
   if(kind==='product'&&!/^https:\/\//.test(f.img||''))f.img='icon-192.png';
-  const isEdit=editingKind===kind&&editingId;
-  try{
-    if(isEdit){await updateDoc(doc(db,'items',editingId),f);toast('Update হয়েছে ✅');cancelEdit()}
-    else{await addDoc(collection(db,'items'),{kind,available:true,...f});toast('Add হয়েছে ✅')}
-  }catch(x){toast('সমস্যা: '+x.code)}
+  try{await addDoc(collection(db,'items'),{kind,available:true,trending:false,...f});toast('Add হয়েছে ✅')}catch(x){toast('সমস্যা: '+x.code)}
 };
-window.editItem=(id,kind)=>{editingId=id;editingKind=kind;if(kind==='package')lastPkgFormKey=null;else lastProdFormKey=null;render()};
-window.cancelEdit=()=>{editingId=null;editingKind=null;lastPkgFormKey=null;lastProdFormKey=null;render()};
-window.toggleStock=async(id,currentlyOff)=>{try{await updateDoc(doc(db,'items',id),{available:!!currentlyOff})}catch(x){toast('সমস্যা: '+x.code)}};
-window.toggleTrending=async(id,currentlyOn)=>{try{await updateDoc(doc(db,'items',id),{trending:!currentlyOn})}catch(x){toast('সমস্যা: '+x.code)}};
+window.openItemEdit=(id,kind)=>{
+  const it=items.find(i=>i.id===id);if(!it)return;
+  editingId=id;editingKind=kind;
+  $('ie_title').textContent=kind==='package'?'Package Edit করো':'Product Edit করো';
+  $('ie_name').value=it.name||'';$('ie_price').value=it.price||'';
+  $('ie_available').checked=it.available!==false;
+  $('ie_pkgFields').classList.toggle('hidden',kind!=='package');
+  $('ie_prodFields').classList.toggle('hidden',kind!=='product');
+  if(kind==='package'){$('ie_section').value=it.section||'diamond'}
+  else{
+    $('ie_cat').value=it.cat||'';$('ie_img').value=it.img||'';$('ie_details').value=it.details||'';
+    $('ie_colors').value=(it.colors||[]).join(',');$('ie_sizes').value=(it.sizes||[]).join(',');
+    $('ie_trending').checked=!!it.trending;
+  }
+  go('itemEdit');
+};
+window.saveItemEdit=async()=>{
+  const kind=editingKind,f={name:$('ie_name').value.trim(),price:parseInt($('ie_price').value,10),available:$('ie_available').checked};
+  if(!f.name||!(f.price>0)){toast('নাম + দাম দাও');return}
+  if(kind==='package'){f.section=$('ie_section').value}
+  else{
+    f.cat=$('ie_cat').value.trim()||'General';f.img=$('ie_img').value.trim()||'icon-192.png';f.details=$('ie_details').value.trim();
+    f.colors=splitCsv($('ie_colors').value);f.sizes=splitCsv($('ie_sizes').value);f.trending=$('ie_trending').checked;
+  }
+  try{await updateDoc(doc(db,'items',editingId),f);toast('Update হয়েছে ✅');const back=kind==='package'?'topup':'store';editingId=null;editingKind=null;go(back)}catch(x){toast('সমস্যা: '+x.code)}
+};
+window.deleteItemFromEdit=async()=>{
+  if(!(await showConfirm('ডিলিট করবে?')))return;
+  try{await deleteDoc(doc(db,'items',editingId));toast('ডিলিট হয়েছে');editingId=null;editingKind=null;go('home')}catch(x){toast('সমস্যা: '+x.code)}
+};
 
 const RANKS=[
-  {name:'Bronze',icon:'🥉',min:0,max:100},
-  {name:'Silver',icon:'🥈',min:101,max:1000},
-  {name:'Gold',icon:'🥇',min:1001,max:5000},
-  {name:'Platinum',icon:'💠',min:5001,max:10000},
-  {name:'Diamond',icon:'💎',min:10001,max:25000},
-  {name:'Heroic',icon:'🔥',min:25001,max:50000},
-  {name:'Master',icon:'👑',min:50001,max:100000},
-  {name:'Grand Master',icon:'🏆',min:100001,max:Infinity}
+  {name:'Bronze',icon:'🥉',img:'rank-bronze.png',min:0,max:100},
+  {name:'Silver',icon:'🥈',img:'rank-silver.png',min:101,max:1000},
+  {name:'Gold',icon:'🥇',img:'rank-gold.png',min:1001,max:5000},
+  {name:'Platinum',icon:'💠',img:'rank-platinum.png',min:5001,max:10000},
+  {name:'Diamond',icon:'💎',img:'rank-diamond.png',min:10001,max:25000},
+  {name:'Heroic',icon:'🔥',img:'rank-heroic.png',min:25001,max:50000},
+  {name:'Master',icon:'👑',img:'rank-master.png',min:50001,max:100000},
+  {name:'Grand Master',icon:'🏆',img:'rank-grandmaster.png',min:100001,max:Infinity}
 ];
 function renderRank(totalSpend){
   let idx=RANKS.findIndex(r=>totalSpend>=r.min&&totalSpend<=r.max);
   if(idx===-1)idx=RANKS.length-1;
   const r=RANKS[idx],isMax=idx===RANKS.length-1;
   const span=isMax?1:(r.max-r.min+1),done=isMax?span:(totalSpend-r.min+1),pct=Math.max(0,Math.min(100,Math.round(done/span*100)));
-  $('rankIcon').textContent=r.icon;
+  $('rankIconImg').src=r.img;
   $('rankName').textContent=r.name;
   $('rankMsg').textContent=isMax?'সর্বোচ্চ Rank অর্জন করেছ!':`${r.name} আনলক হয়েছে! পরের Rank-এর দিকে এগোও।`;
   $('rankRange').textContent=isMax?`${r.min}+ Tk`:`${r.min} - ${r.max} Tk`;
   $('rankPct').textContent=pct+'%';
   $('rankBar').style.width=pct+'%';
   $('rankNext').textContent=isMax?'':`Gold-এর মতো পরের Rank পেতে আর ${r.max-totalSpend+1} Tk লাগবে`.replace('Gold',RANKS[idx+1].name);
+  $('pathCount').textContent=(idx+1)+'/'+RANKS.length;
+  $('pathList').innerHTML=RANKS.map((rk,i)=>{
+    const st=i<idx?'unlocked':i===idx?'current':'locked';
+    const badge=st==='unlocked'?'<span style="background:#d1fae5;color:#065f46;font-weight:800;font-size:12px;padding:4px 10px;border-radius:10px">✓ Unlocked</span>'
+      :st==='current'?'<span style="background:#dbeafe;color:#1e40af;font-weight:800;font-size:12px;padding:4px 10px;border-radius:10px">✓ Current</span>'
+      :'<span style="background:#f1f1f1;color:#888;font-weight:800;font-size:12px;padding:4px 10px;border-radius:10px">🔒 Locked</span>';
+    return `<div style="display:flex;align-items:center;gap:12px;padding:8px 0;${st==='current'?'background:#f3e8ff;border-radius:12px;padding:8px 10px':''}">
+      <div style="width:46px;height:46px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:2px solid ${st==='locked'?'#e5e5e5':'#7b2fff'};opacity:${st==='locked'?'.45':'1'};overflow:hidden"><img src="${rk.img}" style="width:100%;height:100%;object-fit:contain;padding:3px"></div>
+      <div style="flex:1"><b style="font-size:14px">${rk.name}</b><br><small style="color:#888">${i===RANKS.length-1?rk.min+'+ Tk':rk.min+' - '+rk.max+' Tk'}</small></div>
+      ${badge}
+    </div>`;
+  }).join('');
 }
 window.delItem=async id=>{if(!(await showConfirm('ডিলিট করবে?')))return;try{await deleteDoc(doc(db,'items',id))}catch(x){toast('সমস্যা: '+x.code)}};
 let pendingPhoto=null;
