@@ -121,6 +121,7 @@ label{font-size:13px;color:#555}
     <div id="pkgList"></div>
     <label>Player UID</label><input id="uidInput" inputmode="numeric" placeholder="তোমার Free Fire UID" oninput="resetUidBtn()">
     <button class="btn blue" id="uidCheckBtn" style="background:#2563eb;margin-top:0" onclick="checkUidName()">🔍 নাম চেক করো</button>
+    <div id="payModeArea" style="margin-top:10px"></div>
     <button class="btn blue" style="margin-top:10px" onclick="this.disabled=true;this.textContent='অপেক্ষা করো...';buyPkg().finally(()=>{this.disabled=false;this.textContent='BUY NOW'})">BUY NOW</button>
     <div id="pkgPayArea"></div>
     <div id="successBox" class="hidden" style="background:#eafff1;padding:16px;border-radius:12px;margin-top:12px;text-align:center">
@@ -259,28 +260,28 @@ label{font-size:13px;color:#555}
 
   <!-- ITEM EDIT (ADMIN) -->
   <div id="itemEditPage" class="page hidden">
-    <button onclick="go('home')" style="background:#f2f2f2;border:none;width:40px;height:40px;border-radius:50%;font-size:18px">←</button>
+    <button onclick="go(editingKind==='package'?'topup':'store')" style="background:#f2f2f2;border:none;width:40px;height:40px;border-radius:50%;font-size:18px">←</button>
     <h2 id="ie_title" style="margin:12px 0">Item Edit করো</h2>
-    <label>নাম</label><input id="ie_name" placeholder="নাম">
-    <label>দাম (Tk)</label><input id="ie_price" type="number" placeholder="দাম">
+    <label>নাম</label><input id="ie_name" placeholder="নাম" autocomplete="off">
+    <label>দাম (Tk)</label><input id="ie_price" type="number" placeholder="দাম" autocomplete="off">
     <label style="display:flex;align-items:center;gap:8px;margin-top:10px"><input id="ie_available" type="checkbox" style="width:18px;height:18px"> স্টকে আছে (Available)</label>
     <div id="ie_pkgFields" class="hidden">
       <label>Section</label>
       <select id="ie_section"><option value="diamond">💎 Diamond</option><option value="weekly">📅 Weekly ও Monthly</option><option value="mystery">🎁 Mystery Box</option></select>
     </div>
     <div id="ie_prodFields" class="hidden">
-      <label>Category</label><input id="ie_cat" placeholder="Category">
-      <label>ছবির Link</label><input id="ie_img" placeholder="https://...">
-      <label>ডিটেলস</label><input id="ie_details" placeholder="ডিটেলস">
-      <label>রং (কমা দিয়ে আলাদা)</label><input id="ie_colors" placeholder="Black,Off-White">
-      <label>সাইজ (কমা দিয়ে আলাদা)</label><input id="ie_sizes" placeholder="M,L,XL">
+      <label>Category</label><input id="ie_cat" placeholder="Category" autocomplete="off">
+      <label>ছবির Link</label><input id="ie_img" placeholder="https://..." autocomplete="off">
+      <label>ডিটেলস</label><input id="ie_details" placeholder="ডিটেলস" autocomplete="off">
+      <label>রং (কমা দিয়ে আলাদা)</label><input id="ie_colors" placeholder="Black,Off-White" autocomplete="off">
+      <label>সাইজ (কমা দিয়ে আলাদা)</label><input id="ie_sizes" placeholder="M,L,XL" autocomplete="off">
       <label style="display:flex;align-items:center;gap:8px;margin-top:10px"><input id="ie_trending" type="checkbox" style="width:18px;height:18px"> ⭐ Trending (Home-এ দেখাবে)</label>
     </div>
     <button class="btn blue" style="margin-top:14px" onclick="saveItemEdit()">Save করো</button>
     <button class="btn red" style="margin-top:8px" onclick="deleteItemFromEdit()">ডিলিট করো</button>
   </div>
 
-  <div class="support hidden" id="supportBtn" onclick="openWhatsApp()">🎧</div>
+  <div class="support hidden" id="supportBtn" onclick="openWhatsApp('Hi MF STORE, I need support')">🎧</div>
 </div>
 
 <div id="confirmOverlay" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;display:flex;align-items:center;justify-content:center;padding:24px">
@@ -319,7 +320,7 @@ const WA='8801862702185';
 
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 let user=null,me=null,items=[],myOrders=[],myDeps=[],adminDeps=[],allOrders=[],userCount=0,installCount=0,allUsers=[];
-let unsubs=[],selPkg=null,selM='',activeCat='All',signup=false,page='home',deferred=null,orderTab='all',editingId=null,editingKind=null,allOrdersFull=[],lastPkgFormKey=null,lastProdFormKey=null,latestActivity=[];
+let unsubs=[],selPkg=null,selM='',activeCat='All',signup=false,page='home',deferred=null,orderTab='all',editingId=null,editingKind=null,allOrdersFull=[],lastPkgFormKey=null,lastProdFormKey=null,latestActivity=[],payMode='wallet',payModeManual=false;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const isAdmin=()=>!!user&&user.email===ADMIN_EMAIL&&user.emailVerified;
@@ -406,7 +407,7 @@ window.go=p=>{
   show(p==='addmoney'?'addMoneyPage':p+'Page');render();
 };
 window.setOrderTab=t=>{orderTab=t;render()};
-window.openWhatsApp=()=>window.open(`https://wa.me/${WA}?text=${encodeURIComponent('Hi MF STORE, I want to buy FF ID')}`,'_blank');
+window.openWhatsApp=(msg)=>window.open(`https://wa.me/${WA}?text=${encodeURIComponent(msg||'Hi MF STORE, I want to buy FF ID')}`,'_blank');
 
 /* ---------- RENDER ---------- */
 function render(){
@@ -415,7 +416,8 @@ function render(){
   const pk=items.filter(i=>i.kind==='package').sort((a,b)=>a.price-b.price),pr=items.filter(i=>i.kind==='product');
   // topup
   const SECS=[['diamond','💎 Diamond'],['weekly','📅 Weekly ও Monthly'],['mystery','🎁 Mystery Box']];
-  $('pkgList').innerHTML=pk.length?SECS.map(([k,t])=>{const L=pk.filter(p=>(p.section||'diamond')===k);return L.length?`<div class="secTitle">${t}</div><div class="pkgGrid">${L.map(p=>{const off=p.available===false;return `<div class="pkg ${selPkg===p.id?'selected':''}" style="${off?'opacity:.45':''}" onclick="${off?'':`selPackage('${p.id}')`}"><span>${esc(p.name)}</span><b>${p.price} Tk</b>${off?'<small style=\'color:#e2136e;font-weight:800\'>Out of Stock</small>':''}${isAdmin()?`<div style="position:absolute;top:4px;right:4px;display:flex;gap:4px"><button class="btn sm" style="min-width:0;padding:2px 7px;background:#2563eb" onclick="event.stopPropagation();openItemEdit('${p.id}','package')">✎</button><button class="btn sm red" style="min-width:0;padding:2px 7px" onclick="event.stopPropagation();delItem('${p.id}')">✕</button></div>`:''}</div>`}).join('')}</div>`:''}).join(''):'<p>এখনো কোনো Package নেই</p>';
+  $('pkgList').innerHTML=pk.length?SECS.map(([k,t])=>{const L=pk.filter(p=>(p.section||'diamond')===k);return L.length?`<div class="secTitle">${t}</div><div class="pkgGrid">${L.map(p=>{const off=p.available===false;return `<div class="pkg ${selPkg===p.id?'selected':''}" style="${off?'opacity:.45':''}" onclick="${off?'':`selPackage('${p.id}')`}"><span>${esc(p.name)}</span><b>${p.price} Tk</b>${off?'<small style=\'color:#e2136e;font-weight:800\'>Out of Stock</small>':''}${isAdmin()?`<div style="position:absolute;top:4px;right:4px"><button class="btn sm" style="min-width:0;padding:2px 7px;background:#2563eb" onclick="event.stopPropagation();openItemEdit('${p.id}','package')">✎</button></div>`:''}</div>`}).join('')}</div>`:''}).join(''):'<p>এখনো কোনো Package নেই</p>';
+  renderPayModeArea();
   if(isAdmin()&&$('pkgAdmin')){
     if(!lastPkgFormKey){
       lastPkgFormKey='add';
@@ -429,7 +431,7 @@ function render(){
   if(isAdmin()&&$('prodAdmin')){
     if(!lastProdFormKey){
       lastProdFormKey='add';
-      $('prodAdmin').innerHTML=`<div class="adminBox"><h3>🔐 Product যোগ করো</h3><input id="nName" placeholder="Product নাম"><input id="nPrice" type="number" placeholder="দাম"><input id="nCat" placeholder="Category (যেমন Earbuds)"><input id="nImg" placeholder="ছবির Link (https://...)"><input id="nDetails" placeholder="ডিটেলস (সংক্ষেপে)"><input id="nColors" placeholder="রং (কমা দিয়ে আলাদা, যেমন: Black,Off-White) — না থাকলে ফাঁকা রাখো"><input id="nSizes" placeholder="সাইজ (কমা দিয়ে আলাদা, যেমন: M,L,XL) — না থাকলে ফাঁকা রাখো"><button class="btn" onclick="addItem('product')">+ Product Add করো</button></div>`;
+      $('prodAdmin').innerHTML=`<div class="adminBox"><h3>🔐 Product যোগ করো</h3><input id="nName" placeholder="Product নাম" autocomplete="off"><input id="nPrice" type="number" placeholder="দাম" autocomplete="off"><input id="nCat" placeholder="Category (যেমন Earbuds)" autocomplete="off"><input id="nImg" placeholder="ছবির Link (https://...)" autocomplete="off"><input id="nDetails" placeholder="ডিটেলস (সংক্ষেপে)" autocomplete="off"><input id="nColors" placeholder="রং (কমা দিয়ে আলাদা, যেমন: Black,Off-White) — না থাকলে ফাঁকা রাখো" autocomplete="off"><input id="nSizes" placeholder="সাইজ (কমা দিয়ে আলাদা, যেমন: M,L,XL) — না থাকলে ফাঁকা রাখো" autocomplete="off"><button class="btn" onclick="addItem('product')">+ Product Add করো</button></div>`;
     }
   }else if($('prodAdmin')){$('prodAdmin').innerHTML='';lastProdFormKey=null}
   // orders
@@ -486,7 +488,7 @@ function render(){
 function renderProducts(){
   const q=($('searchInput').value||'').toLowerCase(),pr=items.filter(i=>i.kind==='product');
   const list=pr.filter(p=>(activeCat==='All'||(p.cat||'General')===activeCat)&&p.name.toLowerCase().includes(q));
-  $('storeGrid').innerHTML=list.map(p=>{const off=p.available===false;return `<div class="prod" style="${off?'opacity:.5':''}"><img src="${esc(p.img)}" alt="" onclick="openProduct('${p.id}')">${off?'<div style=\'position:absolute;background:#e2136e;color:#fff;font-size:11px;font-weight:800;padding:2px 8px;border-radius:8px;margin:6px\'>Out of Stock</div>':''}<div><b>${esc(p.name)}</b><p>${p.price} Tk</p><div style="padding:0;display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" style="flex:1" ${off?'disabled':''} onclick="openProduct('${p.id}')">${off?'Stock নেই':'Order করো'}</button>${isAdmin()?`<button class="btn sm" style="background:#2563eb" onclick="openItemEdit('${p.id}','product')">✎</button><button class="btn sm red" onclick="delItem('${p.id}')">✕</button>`:''}</div></div></div>`}).join('')||'<p>Product পাওয়া যায় নাই</p>';
+  $('storeGrid').innerHTML=list.map(p=>{const off=p.available===false;return `<div class="prod" style="${off?'opacity:.5':''}"><img src="${esc(p.img)}" alt="" onclick="openProduct('${p.id}')">${off?'<div style=\'position:absolute;background:#e2136e;color:#fff;font-size:11px;font-weight:800;padding:2px 8px;border-radius:8px;margin:6px\'>Out of Stock</div>':''}<div><b>${esc(p.name)}</b><p>${p.price} Tk</p><div style="padding:0;display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" style="flex:1" ${off?'disabled':''} onclick="openProduct('${p.id}')">${off?'Stock নেই':'Order করো'}</button>${isAdmin()?`<button class="btn sm" style="background:#2563eb" onclick="openItemEdit('${p.id}','product')">✎</button>`:''}</div></div></div>`}).join('')||'<p>Product পাওয়া যায় নাই</p>';
   const trendingList=pr.filter(p=>p.trending);
   $('latestOrdersWrap').classList.toggle('hidden',latestActivity.length===0);
   $('latestOrdersTrack').innerHTML=latestActivity.map(a=>`<div class="row" style="margin-top:8px;font-size:13px"><b>${esc(a.name)}</b> - ${a.price} Tk ✅</div>`).join('');
@@ -494,7 +496,12 @@ function renderProducts(){
   $('homeGrid').innerHTML=trendingList.map(p=>`<div class="prod" onclick="openProduct('${p.id}')"><img src="${esc(p.img)}" alt=""><div><b>${esc(p.name)}</b><p>${p.price} Tk</p></div></div>`).join('');
 }
 window.setCat=c=>{activeCat=c;render()};
-window.selPackage=id=>{selPkg=id;render()};
+window.selPackage=id=>{
+  selPkg=id;
+  const p=items.find(i=>i.id===id);
+  if(p){payMode=(me&&me.balance>=p.price)?'wallet':'instant';payModeManual=false}
+  render();
+};
 
 /* ---------- ORDERS ---------- */
 async function placeOrder(item,extra,kind,deduct=0){
@@ -538,7 +545,7 @@ window.buyPkg=async()=>{
   if(!p){toast('একটা Package Select করো');return}
   if(p.available===false){toast('এই Package এখন Out of Stock');selPkg=null;render();return}
   if(!/^\d{6,15}$/.test(uid)){toast('সঠিক UID দাও');return}
-  if(me.balance>=p.price){
+  if(payMode==='wallet'&&me.balance>=p.price){
     if(await placeOrder(p,{gameUid:uid},'topup',p.price)){
       $('successText').textContent=`${p.name} - UID ${uid}`;
       const msg=`নতুন TOP UP অর্ডার (MF STORE)\nPackage: ${p.name} - ${p.price} Tk\nUID: ${uid}\nEmail: ${user.email}`;
@@ -549,6 +556,18 @@ window.buyPkg=async()=>{
     pkgPayItem=p;pkgPayUid=uid;pkgPaySelM='';renderPkgPayBox();
   }
 };
+function renderPayModeArea(){
+  const area=$('payModeArea');if(!area)return;
+  const p=items.find(i=>i.id===selPkg);
+  if(!p){area.innerHTML='';return}
+  const bal=me?me.balance:0;
+  if(!payModeManual)payMode=(bal>=p.price)?'wallet':'instant';
+  area.innerHTML=`<label>পেমেন্ট মেথড বেছে নাও</label><div class="methodRow">
+    <div class="methodCard ${payMode==='wallet'?'active':''}" style="border-color:${payMode==='wallet'?'#7b2fff':'#eee'};${payMode==='wallet'?'background:#f3e8ff':''}" onclick="pickPayMode('wallet')"><div style="font-size:22px">💰</div><span>Wallet Pay</span></div>
+    <div class="methodCard ${payMode==='instant'?'active':''}" style="border-color:${payMode==='instant'?'#7b2fff':'#eee'};${payMode==='instant'?'background:#f3e8ff':''}" onclick="pickPayMode('instant')"><div style="font-size:22px">⚡</div><span>Instant Pay</span></div>
+  </div><p style="font-size:12px;color:#888;margin-top:4px">তোমার Balance: ${bal} Tk ${payMode==='wallet'&&bal<p.price?'(এই Package কিনতে যথেষ্ট না, তাই Payment চাওয়া হবে)':''}</p>`;
+}
+window.pickPayMode=m=>{payMode=m;payModeManual=true;render()};
 function renderPkgPayBox(){
   const area=$('pkgPayArea');if(!area)return;
   if(!pkgPayItem){area.innerHTML='';return}
